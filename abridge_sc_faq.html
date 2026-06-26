@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Knowledge Base — Abridge</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0F1929;
+    --navy-card: #1C2B3A;
+    --navy-border: #243648;
+    --teal: #00A5A8;
+    --teal-dim: rgba(0,165,168,0.15);
+    --teal-glow: rgba(0,165,168,0.08);
+    --cream: #F0EDE6;
+    --cream-dim: rgba(240,237,230,0.7);
+    --cream-faint: rgba(240,237,230,0.12);
+    --slate: #7A92A8;
+    --tag-product: #2A4A6B;
+    --tag-product-text: #7BBFE8;
+    --tag-process: #2B3F26;
+    --tag-process-text: #82C77A;
+    --tag-demo: #4A2A5A;
+    --tag-demo-text: #C07FE0;
+    --tag-data: #4A3A20;
+    --tag-data-text: #E0A84F;
+    --tag-infosec: #4A2020;
+    --tag-infosec-text: #E07F7F;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    padding: 48px 24px 36px;
+    max-width: 860px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--navy-border);
+  }
+
+  .eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    color: var(--slate);
+    font-size: 14px;
+    max-width: 520px;
+  }
+
+  .subtitle strong { color: var(--cream-dim); font-weight: 500; }
+
+  /* ---- SEARCH & FILTER ---- */
+  .controls {
+    max-width: 860px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--slate);
+    pointer-events: none;
+  }
+
+  input[type="search"] {
+    width: 100%;
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 8px;
+    padding: 10px 14px 10px 38px;
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="search"]:focus { border-color: var(--teal); }
+  input[type="search"]::placeholder { color: var(--slate); }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 100px;
+    border: 1px solid var(--navy-border);
+    background: transparent;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+
+  .pill:hover { border-color: var(--teal); color: var(--teal); }
+  .pill.active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+  /* ---- RESULT COUNT ---- */
+  .result-count {
+    max-width: 860px;
+    margin: 20px auto 0;
+    padding: 0 24px;
+    font-size: 12px;
+    color: var(--slate);
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- FAQ LIST ---- */
+  main {
+    max-width: 860px;
+    margin: 16px auto 60px;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .faq-item {
+    background: var(--navy-card);
+    border: 1px solid var(--navy-border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .faq-item:hover { border-color: var(--teal); }
+  .faq-item.hidden { display: none; }
+
+  .faq-q {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .faq-q::-webkit-details-marker { display: none; }
+
+  .faq-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--teal-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: background 0.2s;
+  }
+
+  details[open] .faq-icon { background: var(--teal); }
+
+  .faq-icon svg { transition: transform 0.25s; }
+  details[open] .faq-icon svg { transform: rotate(45deg); }
+
+  .faq-q-text {
+    flex: 1;
+  }
+
+  .faq-q-text h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .tag-product { background: var(--tag-product); color: var(--tag-product-text); }
+  .tag-process { background: var(--tag-process); color: var(--tag-process-text); }
+  .tag-demo { background: var(--tag-demo); color: var(--tag-demo-text); }
+  .tag-data { background: var(--tag-data); color: var(--tag-data-text); }
+  .tag-infosec { background: var(--tag-infosec); color: var(--tag-infosec-text); }
+
+  .source-tag {
+    font-size: 10px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 500;
+    color: var(--slate);
+    background: var(--cream-faint);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .faq-a {
+    padding: 0 20px 20px 62px;
+    color: var(--cream-dim);
+    font-size: 14px;
+    line-height: 1.7;
+    border-top: 1px solid var(--navy-border);
+    margin-top: -2px;
+    padding-top: 16px;
+  }
+
+  .faq-a p + p { margin-top: 10px; }
+
+  .faq-a strong {
+    color: var(--cream);
+    font-weight: 500;
+  }
+
+  .faq-a .note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--teal-glow);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--slate);
+  }
+
+  .faq-a .note strong { color: var(--teal); }
+
+  /* ---- EMPTY STATE ---- */
+  .empty {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--slate);
+  }
+
+  .empty.visible { display: block; }
+
+  .empty svg { margin-bottom: 16px; opacity: 0.4; }
+  .empty p { font-size: 14px; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+    border-top: 1px solid var(--navy-border);
+    padding-top: 20px;
+    font-size: 12px;
+    color: var(--slate);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .faq-a { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Abridge SC · Internal Knowledge Base</div>
+  <h1>Questions You've Actually Asked</h1>
+  <p class="subtitle">Answers pulled from your DMs with <strong>Elizabeth Ojo</strong>, <strong>Jessica Keys</strong>, and <strong>Ankit Prasad</strong>. Sourced from Slack.</p>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="search" id="search" placeholder="Search questions and answers…" autocomplete="off">
+  </div>
+  <div class="filter-pills">
+    <button class="pill active" data-cat="all">All</button>
+    <button class="pill" data-cat="product">Product</button>
+    <button class="pill" data-cat="process">Process</button>
+    <button class="pill" data-cat="demo">Demo</button>
+    <button class="pill" data-cat="data">Data &amp; Security</button>
+    <button class="pill" data-cat="infosec">InfoSec / RFP</button>
+  </div>
+</div>
+
+<div class="result-count" id="result-count"></div>
+
+<main id="faq-list">
+
+  <!-- ===== PRODUCT ===== -->
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Are saved prompts at the user level or org level? Can admins push them to everyone?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Saved prompts are currently at the <strong>user level</strong> — not org level. There is no way for an admin to push a saved prompt to all users today.</p>
+      <p>Org-level saved prompts are on the roadmap. There are also two distinct features worth keeping straight: <strong>saved prompts</strong> (reusable, user-initiated anytime) vs. <strong>note preferences</strong> (applied automatically to each note). Once a note preference is set in the platform, the user doesn't need the text doc anymore — it's a one-time setup.</p>
+      <div class="note"><strong>Tip:</strong> Highlight during demos that note preferences are automatic — users don't have to re-enter a prompt each time.</div>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Is EHR Context (carry-forward) available for Athenahealth, or just Epic?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Carry-forward / EHR Context works today with <strong>Epic only</strong>. For any other deployment (including Athena, copy-paste, etc.), it is not available yet.</p>
+      <p>EHR Context for Athenahealth is on the <strong>near-term roadmap</strong> — it would allow Abridge to pull previously drafted notes and patient demographics to enrich the current note generation. EHR Context is the foundation for the more advanced features; it's how Abridge started with Epic.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Does Abridge support multi-patient visits (e.g. group therapy, pediatric sibling visits)?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Abridge does not recommend it for standard group sessions. For <strong>2-patient encounters</strong> (couples therapy, pediatric sibling visits), it is supported in practice, though it's not an officially marketed use case.</p>
+      <p>Pediatric sibling-visit support has been a requested feature since at least 2024 but is <strong>not currently on the roadmap</strong>. Consent questions may come up in these scenarios — be ready to address them.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Can Abridge's behavioral health model handle clinical language when patients can't use medical terms?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Yes. Abridge has a <strong>BH-specific model</strong> built exactly for this. It understands that patients in behavioral health encounters can't always use clinical language, and it translates the conversation into appropriate medical terminology. For example, if a clinician asks 3 orientation questions, Abridge will render that as "alert and oriented" in the note.</p>
+      <p>Prompt editing also extends this — think of it as an open chatbot where you can ask it to do pretty much anything with the right phrasing.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Can Abridge populate EHR drop-down fields automatically?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p><strong>No</strong> — Abridge cannot fill EHR drop-downs for the user. It can show what to enter in the drop-downs, but the clinician has to actually select the value. We can't do it for them.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Can clinicians access prompt editing before a recording starts?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Yes — prompt editing is accessible even before the recording starts. Clinicians can ask any question at any point in the workflow, not just after a visit is captured. This is a good bonus detail to share if it comes up.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="product">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Is there a preference for MDs over NPs when selecting pilot participants?</h3>
+        <div class="tags">
+          <span class="tag tag-product">Product</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>No specific preference — it doesn't matter. What actually matters is that the people selected are on a <strong>full-time schedule, seeing patients regularly</strong> (e.g., 6am–9pm EST, 7 days a week). Volume of patient interactions is the key criterion for meaningful pilot data.</p>
+    </div>
+  </details>
+
+  <!-- ===== PROCESS ===== -->
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>How are users onboarded and licensed? Is it self-service?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Currently, onboarding a user requires a <strong>manual step</strong>: you send the implementation manager or Partner Success Director the names of providers, and Abridge activates the license on its side. From there, monitoring is self-service.</p>
+      <p>There is an <strong>Enterprise Portal</strong> for some reporting and visualizations, but activating a license does require telling Abridge. That said, Abridge stays in regular check-ins with customers throughout the process.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>What typically drives implementation timeline — is it technical setup?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Technical setup is rarely the bottleneck. The thing that most often dictates implementation timeline is <strong>provider enablement</strong> — specifically, scheduling training around provider availability. Change management with providers is the gate, not the technical integration.</p>
+      <div class="note"><strong>Useful talking point</strong> in solution design calls when timeline comes up.</div>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>What's the recommended pilot size, and does that apply to peer navigator programs?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>The standard recommendation is <strong>30–50 users minimum</strong> to get fair, statistically meaningful metrics. More is always better. The 60-day pilot duration is recommended for the same reason — you need enough time and volume to generate reliable data on time savings and documentation burden.</p>
+      <p>For a program like HIA with peer navigators, this guidance still applies. If the customer mentioned 50 themselves, don't go lower than that number when confirming scope.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Should SDs create a Slack channel for each RFP?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Jessica</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Yes — per the <strong>RFP SOP in Notion</strong>, the SD is supposed to create a dedicated Slack channel for each RFP. In practice, many skip this step, which causes the kind of cross-functional misalignment you've already experienced (side convos, Ankit not being looped in).</p>
+      <p>Best practice going forward: if the SD doesn't create a channel, create one yourself and pull in Zach, Ankit, and the relevant product contacts from the start.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>When should I loop in Legal on a vendor security form?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Ankit</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>For standard InfoSec questionnaires, you generally handle them yourself. For <strong>vendor forms</strong> (especially ones with unusual or complex sections beyond typical security posture questions), Ankit recommends filling in what you can and then <strong>routing to Legal</strong> for review before sending.</p>
+      <p>Give yourself a week's lead time to allow Legal to review, especially when the deadline falls midweek.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Which customers don't need a Solution Design ticket?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Ankit</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Solution Design tickets are <strong>not needed</strong> for OCHIN, Interwell, and GoHealth customers. If you get a ticket for one of those, you can close it — but check with the AE/SD first (e.g., Zach for OCHIN) to confirm they don't need anything else.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="process">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>How should I submit a product feature request or roadmap question from a customer?</h3>
+        <div class="tags">
+          <span class="tag tag-process">Process</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Product is more likely to respond when requests come through the <strong>formal form</strong> rather than a Slack message. Elizabeth shared a Notion workflow form for this. It's annoying, but the form gets better traction with the product team.</p>
+    </div>
+  </details>
+
+  <!-- ===== DEMO ===== -->
+
+  <details class="faq-item" data-cats="demo">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>For the demo cert, does the SC play the clinician or can I assign that role to Ankit/David?</h3>
+        <div class="tags">
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Ankit</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>The <strong>SC should play the clinician</strong> — the person doing the demo is impersonating the clinician so you can control the direction. The other person in the room (Ankit, David) plays the prospect asking questions, not the clinician role.</p>
+      <p>Don't stress about getting every clinical detail perfect. The cert is about showcasing the features of the platform — Ankit's words: "I don't think I could do as well as Elizabeth did on the clinical content since I don't have that background."</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="demo">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Is the copy-paste demo cert still 30 minutes? What can I skip vs. an integrated demo?</h3>
+        <div class="tags">
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Yes, the copy-paste cert is a full 30 minutes. The difference is that there's <strong>less content to cover</strong> — you don't need to go into EHR integration details at all. Elizabeth's tip: skip slide 13 (training) since it's already covered by slide 11.</p>
+      <p>Consider moving the "enterprise workflow" slide earlier (to slide 3 instead of 7) so the audience understands the core workflow before you get into more specific features.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="demo">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Is there a standard demo deck I can use and customize?</h3>
+        <div class="tags">
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>There isn't an officially distributed SC demo deck — Elizabeth built her own by taking slides from the current SD Discovery deck in Pitch and customizing them. She shared the link in Slack. The general advice: make it yours, include demo personas, and have a stock version ready for any account so you're not scrambling.</p>
+      <div class="note"><strong>Note:</strong> SDs typically own the slides in a live meeting — but it's smart to have your own version available in case you're running a cert or need to lead independently.</div>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="demo">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>How do I generate a demo note without re-recording a fake visit every time?</h3>
+        <div class="tags">
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Elizabeth's hack: find a previous demo recording from Attention and <strong>play the recording audio to generate a note</strong> rather than re-recording fresh each time. That way your demo account always has a note ready to pull up without doing a full live recording before each session.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="demo">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Should I bring up Solution Design topics during a discovery/demo call, or wait?</h3>
+        <div class="tags">
+          <span class="tag tag-demo">Demo</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>You can tease the solution design call during the demo as a natural next step — it's a good way to frame what's coming without getting too deep too early. For pilot details (number of clinicians, duration, SSO vendor), try to nail those down <strong>at minimum</strong> before the call ends.</p>
+    </div>
+  </details>
+
+  <!-- ===== DATA & SECURITY ===== -->
+
+  <details class="faq-item" data-cats="data">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Where is patient data stored — in Abridge or in the EHR?</h3>
+        <div class="tags">
+          <span class="tag tag-data">Data</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Regardless of deployment type (Epic, Athena, copy-paste), all patient data from an Abridge encounter (audio, transcript, and generated note) is stored in <strong>Abridge's HIPAA-compliant GCP cloud instance</strong>.</p>
+      <p>Data only enters the EHR after the clinician reviews and explicitly <strong>files it to the patient record</strong>. Until that action happens, it stays in Abridge's environment for the length of their data retention timeline.</p>
+      <p>This answer is the same whether they're on Athena, Epic, or copy-paste. Deployment type doesn't change the data storage model.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="data">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Does Abridge have any issues with Azure-based SSO configurations?</h3>
+        <div class="tags">
+          <span class="tag tag-data">Data</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>No issues with Azure. SSO configuration is a standard part of the setup process and works with Azure environments.</p>
+    </div>
+  </details>
+
+  <!-- ===== INFOSEC / RFP ===== -->
+
+  <details class="faq-item" data-cats="infosec">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>How granular should my answer be when a customer asks about patient data storage?</h3>
+        <div class="tags">
+          <span class="tag tag-infosec">InfoSec / RFP</span>
+          <span class="source-tag">Elizabeth</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>You have two options: a very granular technical response or a macro high-level response. For most customer-facing questions, the <strong>macro response works better</strong> — it's cleaner and less likely to raise new questions.</p>
+      <p>Lead with the principle: all data is stored in Abridge's HIPAA-compliant cloud. Only add deployment-specific detail if they push for it.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="infosec">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>What's the right way to handle RFP questions about an EHR integration we don't have yet?</h3>
+        <div class="tags">
+          <span class="tag tag-infosec">InfoSec / RFP</span>
+          <span class="source-tag">Ankit</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Per Ankit: <strong>do not include specific dates or commitments</strong>. Instead, speak to Abridge's ability to integrate with the EHR in question, Abridge's track record with similar integrations, and the vision to have this integration in the future — without going into specifics.</p>
+      <p>For future RFPs involving an integration Abridge doesn't currently have, it's worth looping Ankit into early product conversations with the SD so messaging stays aligned.</p>
+    </div>
+  </details>
+
+  <details class="faq-item" data-cats="infosec">
+    <summary class="faq-q">
+      <span class="faq-icon"><svg width="12" height="12" stroke="currentColor" fill="none" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="faq-q-text">
+        <h3>Should I use "clinician" or "provider" in RFP responses?</h3>
+        <div class="tags">
+          <span class="tag tag-infosec">InfoSec / RFP</span>
+          <span class="source-tag">Jessica</span>
+        </div>
+      </span>
+    </summary>
+    <div class="faq-a">
+      <p>Either is generally fine for an RFP. Match the <strong>customer's terminology</strong> — if the RFP uses "provider," use "provider" throughout to stay consistent with their language. Jessica's tip: Shiv (Abridge's CMO) reportedly dislikes the term "provider," so in any internal-facing or brand-level content, lean toward "clinician."</p>
+    </div>
+  </details>
+
+  <div class="empty" id="empty-state">
+    <svg width="48" height="48" stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <p>No questions match that search. Try a different keyword.</p>
+  </div>
+
+</main>
+
+<footer>
+  <span>Built from your Slack DMs · Elizabeth, Jessica &amp; Ankit</span>
+  <span id="footer-count"></span>
+</footer>
+
+<script>
+  const items = Array.from(document.querySelectorAll('.faq-item'));
+  const searchInput = document.getElementById('search');
+  const pills = document.querySelectorAll('.pill');
+  const resultCount = document.getElementById('result-count');
+  const emptyState = document.getElementById('empty-state');
+  const footerCount = document.getElementById('footer-count');
+
+  let activeCategory = 'all';
+  let searchQuery = '';
+
+  function updateFooter() {
+    footerCount.textContent = `${items.length} entries`;
+  }
+
+  function filter() {
+    let visible = 0;
+    items.forEach(item => {
+      const cats = item.dataset.cats ? item.dataset.cats.split(' ') : [];
+      const text = item.textContent.toLowerCase();
+      const matchCat = activeCategory === 'all' || cats.includes(activeCategory);
+      const matchSearch = !searchQuery || text.includes(searchQuery.toLowerCase());
+      if (matchCat && matchSearch) {
+        item.classList.remove('hidden');
+        visible++;
+      } else {
+        item.classList.add('hidden');
+        item.removeAttribute('open');
+      }
+    });
+
+    if (searchQuery || activeCategory !== 'all') {
+      resultCount.textContent = `${visible} result${visible !== 1 ? 's' : ''}`;
+    } else {
+      resultCount.textContent = '';
+    }
+
+    emptyState.classList.toggle('visible', visible === 0);
+  }
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeCategory = pill.dataset.cat;
+      filter();
+    });
+  });
+
+  searchInput.addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    filter();
+  });
+
+  updateFooter();
+</script>
+</body>
+</html>
